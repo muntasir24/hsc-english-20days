@@ -1,0 +1,32 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    background-color: #FAFBF8;
+    color: #111827;
+  }
+}
+
+@layer components {
+  .brutal-card {
+    @apply bg-white border-2 border-ink shadow-brutal transition-transform duration-150;
+  }
+
+  .brutal-btn {
+    @apply inline-flex items-center justify-center gap-2 border-2 border-ink font-bold px-4 py-2.5 text-sm shadow-brutal transition-all duration-150 active:translate-x-[2px] active:translate-y-[2px] active:shadow-none disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+
+  .brutal-btn-primary {
+    @apply brutal-btn bg-brand text-white hover:bg-brand-dark;
+  }
+
+  .brutal-btn-secondary {
+    @apply brutal-btn bg-white text-ink hover:bg-paper;
+  }
+
+  .brutal-badge {
+    @apply inline-flex items-center gap-1 border border-ink px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide;
+  }
+}
