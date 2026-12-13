@@ -14,6 +14,8 @@ import {
   BookOpen,
   ChevronDown,
   ChevronUp,
+  Youtube,
+  BookMarked,
 } from 'lucide-react';
 import type { DayPlan, Lang, StudentProgress } from '@/lib/types';
 
@@ -69,22 +71,28 @@ export function StudyRoom({
 
   return (
     <div className="space-y-4 pb-16">
-      {/* Back Header */}
       <div className="flex items-center justify-between gap-2">
         <button onClick={onBack} className="brutal-btn-secondary !px-3 !py-1.5 !text-xs">
           <ArrowLeft className="w-4 h-4" />
-          {lang === 'bn' ? 'রুটিনে ফিরে যান' : 'Back to Routine'}
+          {lang === 'bn' ? 'রুটিনে ফিরো' : 'Back to Routine'}
         </button>
         <span className="brutal-badge bg-ink text-white">
-          DAY {day.day} • {day.dateLabel} ({day.weekday})
+          {day.dateLabel.split(' ')[1]} {day.dateLabel.split(' ')[0]} ({day.weekday}) • Day {day.day}
         </span>
+      </div>
+
+      {/* Friendly 1-line Bangla Guide */}
+      <div className="bg-brand-soft border-2 border-ink px-3.5 py-2.5 text-xs sm:text-sm font-bold text-ink">
+        {lang === 'bn'
+          ? 'কীভাবে পড়বে: (1) টাইমার চালু করো → (2) নিচের পয়েন্টগুলো দেখে বই/ভিডিও থেকে পড়ো → (3) পড়া শেষ হলে সবুজ বাটনে টিক দিলেই পরীক্ষা আনলক হবে!'
+          : 'How it works: Start the 45-min timer → Study the checklist points from your book or YouTube → Check off all topics to unlock your 20-min exam.'}
       </div>
 
       {/* Sticky 45-Min Study Timer Bar */}
       <div className="sticky top-[68px] z-30 brutal-card bg-white p-3 sm:p-4 flex flex-wrap items-center justify-between gap-3">
         <div>
           <div className="text-[11px] font-extrabold uppercase tracking-wider text-brand-dark">
-            {lang === 'bn' ? 'ধাপ ১: ৪৫ মিনিটের গাইডেড স্টাডি' : 'Step 1: 45-Min Guided Study'}
+            {lang === 'bn' ? 'ধাপ 1: 45 মিনিট পড়া' : 'Step 1: 45-Min Study Timer'}
           </div>
           <div className="text-2xl sm:text-3xl font-extrabold tabular-nums text-ink">
             {formattedTime}
@@ -102,7 +110,7 @@ export function StudyRoom({
                 ? 'বিরতি'
                 : 'Pause'
               : lang === 'bn'
-              ? 'টাইমার চালু'
+              ? 'টাইমার চালু করো'
               : 'Start Timer'}
           </button>
           <button
@@ -122,11 +130,11 @@ export function StudyRoom({
       <div className="brutal-card p-4 bg-paper">
         <div className="flex flex-wrap items-center gap-2 mb-1.5">
           <span className="brutal-badge bg-amberSoft text-amber-950">
-            {day.marksTarget} Marks Target
+            {day.marksTarget} {lang === 'bn' ? 'নম্বরের প্রস্তুতি' : 'Marks Target'}
           </span>
           <span className="brutal-badge bg-white">
             {completedCount}/{day.topics.length}{' '}
-            {lang === 'bn' ? 'টপিক শেষ' : 'Topics Studied'}
+            {lang === 'bn' ? 'টপিক পড়া শেষ' : 'Topics Studied'}
           </span>
         </div>
         <h1 className="text-lg sm:text-xl font-extrabold text-ink">
@@ -139,6 +147,9 @@ export function StudyRoom({
         {day.topics.map((topic, idx) => {
           const checked = Boolean(progress.completedTopics[topic.id]);
           const isOpen = expandedId === topic.id;
+          const ytUrl = `https://www.youtube.com/results?search_query=${encodeURIComponent(
+            topic.youtubeQuery
+          )}`;
 
           return (
             <div
@@ -147,34 +158,38 @@ export function StudyRoom({
                 checked ? 'bg-brand-soft/30' : 'bg-white'
               }`}
             >
-              {/* Accordion Header */}
               <div className="p-3.5 sm:p-4 flex items-start justify-between gap-3">
                 <button
                   onClick={() => setExpandedId(isOpen ? '' : topic.id)}
-                  className="flex-1 text-left space-y-1"
+                  className="flex-1 text-left space-y-1.5"
                 >
                   <div className="flex flex-wrap items-center gap-1.5">
                     <span className="bg-ink text-white text-[10px] font-extrabold px-2 py-0.5">
-                      TOPIC {idx + 1}
+                      {lang === 'bn' ? `টপিক ${idx + 1}` : `TOPIC ${idx + 1}`}
                     </span>
                     <span className="brutal-badge bg-amberSoft text-amber-950">
-                      {topic.priority}
+                      {topic.priority === 'MUST COMMON'
+                        ? lang === 'bn'
+                          ? '★★★ খুবই কমন'
+                          : '★★★ MUST COMMON'
+                        : topic.priority}
                     </span>
                     <span className="brutal-badge bg-paper">
-                      {topic.estimatedMins}m • {topic.marks}m
+                      {topic.estimatedMins} মি. • {topic.marks} নম্বর
                     </span>
                   </div>
-                  <h2 className="font-extrabold text-sm sm:text-base text-ink">
-                    {lang === 'bn' ? topic.titleBn : topic.title}
+                  <h2 className="font-extrabold text-sm sm:text-base text-ink leading-snug">
+                    {topic.title}
                   </h2>
-                  <p className="text-xs font-semibold text-brand-dark">
+                  <p className="text-xs font-semibold text-brand-dark leading-relaxed">
+                    {lang === 'bn' ? 'সোর্স: ' : 'Source: '}
                     {topic.source}
                   </p>
                 </button>
 
                 <button
                   onClick={() => setExpandedId(isOpen ? '' : topic.id)}
-                  className="p-1.5 border border-ink bg-white"
+                  className="p-1.5 border border-ink bg-white shrink-0"
                   aria-label="Toggle notes"
                 >
                   {isOpen ? (
@@ -185,27 +200,29 @@ export function StudyRoom({
                 </button>
               </div>
 
-              {/* Expanded Guided Study Content */}
               {isOpen && (
-                <div className="px-3.5 sm:px-4 pb-4 pt-1 border-t border-ink/15 space-y-3">
-                  <div className="text-xs bg-paper border border-ink/20 px-3 py-2 font-medium text-gray-700">
-                    <span className="font-extrabold text-ink">
+                <div className="px-3.5 sm:px-4 pb-4 pt-1 border-t border-ink/15 space-y-3.5">
+                  {/* Why Important (Plain Bangla) */}
+                  <div className="text-xs sm:text-sm bg-paper border border-ink/20 px-3 py-2 font-medium text-ink">
+                    <span className="font-extrabold text-brand-dark">
                       {lang === 'bn' ? 'কেন গুরুত্বপূর্ণ: ' : 'Why Important: '}
                     </span>
                     {topic.boardNote}
                   </div>
 
-                  {/* Bullet Notes */}
-                  <div className="space-y-1.5">
-                    <div className="text-xs font-extrabold uppercase tracking-wider text-gray-600 flex items-center gap-1.5">
-                      <BookOpen className="w-3.5 h-3.5 text-brand" />
-                      {lang === 'bn' ? 'মূল পড়ার পয়েন্টসমূহ' : 'Key Study Points'}
+                  {/* Clean Bangla Bullet Checklist of EXACTLY What to Read */}
+                  <div className="space-y-2">
+                    <div className="text-xs font-extrabold uppercase tracking-wider text-ink flex items-center gap-1.5">
+                      <BookOpen className="w-4 h-4 text-brand" />
+                      {lang === 'bn'
+                        ? 'এই টপিকের যে গুরুত্বপূর্ণ পয়েন্টগুলো পড়বে:'
+                        : 'Most Important Points to Study:'}
                     </div>
                     <ul className="space-y-1.5">
-                      {topic.summaryPoints.map((pt, i) => (
+                      {topic.whatToRead.map((pt, i) => (
                         <li
                           key={i}
-                          className="text-xs sm:text-sm leading-relaxed text-ink pl-3 border-l-2 border-brand"
+                          className="text-xs sm:text-sm leading-relaxed text-ink bg-paper/70 px-3 py-2 border-l-4 border-brand font-medium"
                         >
                           {pt}
                         </li>
@@ -213,23 +230,47 @@ export function StudyRoom({
                     </ul>
                   </div>
 
-                  {/* Bangla Tip Box */}
-                  <div className="bg-amberSoft/70 border-2 border-ink p-3 text-xs sm:text-sm font-semibold text-ink">
+                  {/* Book + YouTube Study Resource Box */}
+                  <div className="bg-blue-50/70 border-2 border-ink p-3 space-y-2">
+                    <div className="flex items-start gap-2 text-xs sm:text-sm text-ink">
+                      <BookMarked className="w-4 h-4 text-blue-900 shrink-0 mt-0.5" />
+                      <div>
+                        <span className="font-extrabold text-blue-950">
+                          {lang === 'bn' ? 'কোথা থেকে পড়বে (বই/রিসোর্স): ' : 'Book / Resource: '}
+                        </span>
+                        <span className="font-medium">{topic.resourceBook}</span>
+                      </div>
+                    </div>
+
+                    <a
+                      href={ytUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 text-xs font-extrabold bg-white border-2 border-ink px-3 py-1.5 hover:bg-paper shadow-brutal-sm"
+                    >
+                      <Youtube className="w-4 h-4 text-red-600" />
+                      {lang === 'bn'
+                        ? 'YouTube-এ এই টপিকের সহজ ক্লাস দেখো →'
+                        : 'Watch Easy YouTube Class on This Topic →'}
+                    </a>
+                  </div>
+
+                  {/* Clear Bangla Tip */}
+                  <div className="bg-amberSoft/80 border-2 border-ink p-3 text-xs sm:text-sm font-semibold text-ink">
                     <div className="flex items-center gap-1.5 font-extrabold text-amber-950 mb-1">
                       <Sparkles className="w-4 h-4" />
-                      {lang === 'bn' ? 'পরীক্ষার স্মার্ট টিপস' : 'Smart Exam Tip (Bangla)'}
+                      {lang === 'bn' ? 'মনে রাখার সহজ টিপস' : 'Quick Exam Tip'}
                     </div>
                     {topic.banglaTip}
                   </div>
 
-                  {/* Reusable Rule / Template Box */}
+                  {/* Short Cheat Rule / Writing Template */}
                   {topic.templateOrRule && (
                     <div className="bg-ink text-paper p-3 text-xs font-mono whitespace-pre-wrap leading-relaxed border-2 border-ink">
                       {topic.templateOrRule}
                     </div>
                   )}
 
-                  {/* Mark Topic Done Button */}
                   <button
                     onClick={() => onToggleTopic(topic.id)}
                     className={`w-full ${
@@ -240,14 +281,14 @@ export function StudyRoom({
                       <>
                         <CheckCircle2 className="w-4 h-4 text-brand" />
                         {lang === 'bn'
-                          ? 'পড়া সম্পন্ন হয়েছে ✓ (আবার ক্লিক করলে আনচেক)'
+                          ? 'পড়া শেষ ✓ (আবার ক্লিক করলে আনচেক)'
                           : 'Topic Studied ✓ (Click to Undo)'}
                       </>
                     ) : (
                       <>
                         <Circle className="w-4 h-4" />
                         {lang === 'bn'
-                          ? 'এই টপিক পড়া শেষ — টিক দিন'
+                          ? 'এই টপিক পড়া শেষ — টিক দাও'
                           : 'Mark This Topic as Studied'}
                       </>
                     )}
@@ -264,15 +305,15 @@ export function StudyRoom({
         <div className="flex items-start justify-between gap-3">
           <div>
             <div className="text-xs font-extrabold uppercase tracking-wider text-brand-dark">
-              {lang === 'bn' ? 'ধাপ ২: ২০ মিনিটের টপিক পরীক্ষা' : 'Step 2: 20-Min Topic Exam'}
+              {lang === 'bn' ? 'ধাপ 2: 20 মিনিটের পরীক্ষা' : 'Step 2: 20-Min Topic Exam'}
             </div>
             <h3 className="font-extrabold text-base text-ink mt-0.5">
               {isExamUnlocked
                 ? lang === 'bn'
-                  ? 'পরীক্ষা আনলক হয়েছে! এখন পরীক্ষা শুরু করো।'
+                  ? 'দারুণ! পরীক্ষা আনলক হয়েছে — এখন নিজেকে যাচাই করো।'
                   : 'Exam Unlocked! Ready to test what you just studied.'
                 : lang === 'bn'
-                ? 'পরীক্ষা আনলক করতে উপরের সব টপিক পড়ে টিক দাও।'
+                ? 'পরীক্ষা আনলক করতে উপরের সব টপিকে টিক দাও।'
                 : 'Check off all study topics above to unlock today\'s 20-min exam.'}
             </h3>
           </div>
@@ -290,7 +331,7 @@ export function StudyRoom({
         >
           <Unlock className="w-4 h-4" />
           {lang === 'bn'
-            ? '২০ মিনিটের পরীক্ষা শুরু করুন →'
+            ? '20 মিনিটের পরীক্ষা শুরু করো →'
             : 'Click to Start 20-Min Exam →'}
         </button>
 

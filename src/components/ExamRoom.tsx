@@ -118,7 +118,7 @@ export function ExamRoom({
           {lang === 'bn' ? 'স্টাডি নোটে ফিরুন' : 'Back to Study'}
         </button>
         <span className="brutal-badge bg-brand text-white">
-          DAY {day.day} EXAM • {totalMax} MARKS
+          {day.dateLabel.split(' ')[1]} {day.dateLabel.split(' ')[0]} EXAM • {totalMax} MARKS
         </span>
       </div>
 
@@ -126,7 +126,7 @@ export function ExamRoom({
       <div className="sticky top-[68px] z-30 brutal-card bg-white p-3 sm:p-4 flex flex-wrap items-center justify-between gap-3">
         <div>
           <div className="text-[11px] font-extrabold uppercase tracking-wider text-red-700">
-            {lang === 'bn' ? 'লাইভ ২০ মিনিট পরীক্ষা চলছে' : 'Live 20-Min Timed Exam'}
+            {lang === 'bn' ? 'লাইভ 20 মিনিট পরীক্ষা চলছে' : 'Live 20-Min Timed Exam'}
           </div>
           <div className="text-2xl sm:text-3xl font-extrabold tabular-nums text-ink">
             {formattedTime}
@@ -173,7 +173,7 @@ export function ExamRoom({
               : 'Review every explanation below to lock in your weak spots before tomorrow.'}
           </p>
           <button onClick={onBackToRoutine} className="brutal-btn-primary !text-xs !py-2">
-            {lang === 'bn' ? '২০ দিনের রুটিনে ফিরে যান →' : 'Return to 20-Day Routine →'}
+            {lang === 'bn' ? '20 দিনের রুটিনে ফিরে যান →' : 'Return to 20-Day Routine →'}
           </button>
         </div>
       )}
@@ -183,7 +183,7 @@ export function ExamRoom({
         <div className="space-y-3">
           <h2 className="text-sm font-extrabold uppercase tracking-wider text-gray-700">
             {lang === 'bn'
-              ? `অংশ ১: অবজেক্টিভ / গ্রামার টেস্ট (${objectiveMax} নম্বর)`
+              ? `অংশ 1: অবজেক্টিভ / গ্রামার টেস্ট (${objectiveMax} নম্বর)`
               : `Part 1: Objective / Grammar Sprint (${objectiveMax} Marks)`}
           </h2>
 

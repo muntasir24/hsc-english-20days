@@ -1,7 +1,14 @@
 'use client';
 
 import React, { useState } from 'react';
-import { CheckCircle2, Circle, Search, ArrowUpRight, Star } from 'lucide-react';
+import {
+  CheckCircle2,
+  Circle,
+  Search,
+  ArrowUpRight,
+  Star,
+  BookMarked,
+} from 'lucide-react';
 import { ALL_TOPICS } from '@/lib/curriculum';
 import type { Lang, StudentProgress } from '@/lib/types';
 
@@ -17,7 +24,9 @@ export function TopicDirectory({
   onJumpToDay,
 }: TopicDirectoryProps) {
   const [query, setQuery] = useState('');
-  const [paperFilter, setPaperFilter] = useState<'ALL' | '1st Paper' | '2nd Paper' | 'Both Papers'>('ALL');
+  const [paperFilter, setPaperFilter] = useState<
+    'ALL' | '1st Paper' | '2nd Paper' | 'Both Papers'
+  >('ALL');
 
   const filtered = ALL_TOPICS.filter((t) => {
     const matchesPaper = paperFilter === 'ALL' || t.paper === paperFilter;
@@ -27,6 +36,7 @@ export function TopicDirectory({
       t.title.toLowerCase().includes(q) ||
       t.titleBn.toLowerCase().includes(q) ||
       t.source.toLowerCase().includes(q) ||
+      t.resourceBook.toLowerCase().includes(q) ||
       t.boardNote.toLowerCase().includes(q);
     return matchesPaper && matchesQuery;
   });
@@ -36,13 +46,13 @@ export function TopicDirectory({
       <div className="space-y-1">
         <h2 className="text-lg sm:text-xl font-extrabold">
           {lang === 'bn'
-            ? 'সব টপিক, সোর্স এবং বোর্ড গুরুত্ব (এক নজরে)'
-            : 'Master Topic List, Sources & Board Importance'}
+            ? 'সব টপিক, বইয়ের সোর্স ও পড়ার রিসোর্স'
+            : 'Master Topic List, Full Sources & Resources'}
         </h2>
         <p className="text-xs sm:text-sm text-gray-600">
           {lang === 'bn'
-            ? 'কোন টপিক বইয়ের কোন ইউনিট, কলেজের কোন পরীক্ষা এবং কোন বোর্ড থেকে এসেছে তা সরাসরি দেখো।'
-            : 'Every topic shows its exact EFT unit, college exam overlap, 2022–2026 board priority, and marks.'}
+            ? 'প্রতিটি টপিক বইয়ের কোন অধ্যায় থেকে এসেছে, কেন গুরুত্বপূর্ণ এবং কোথা থেকে পড়বে তা একসাথে দেখো।'
+            : 'See the exact textbook unit/lesson, board importance, and book resource for every single topic.'}
         </p>
       </div>
 
@@ -56,8 +66,8 @@ export function TopicDirectory({
             onChange={(e) => setQuery(e.target.value)}
             placeholder={
               lang === 'bn'
-                ? 'টপিক, ইউনিট বা বোর্ড খুঁজুন...'
-                : 'Search topic, EFT unit, or board...'
+                ? 'টপিক, Unit, Lesson বা বোর্ড খুঁজো...'
+                : 'Search topic, Unit, Lesson, or board...'
             }
             className="w-full pl-9 pr-3 py-2 text-sm bg-white border-2 border-ink focus:outline-none focus:ring-2 focus:ring-brand"
           />
@@ -77,7 +87,7 @@ export function TopicDirectory({
         </div>
       </div>
 
-      {/* Topic Cards (Mobile-First) */}
+      {/* Topic Cards */}
       <div className="space-y-3">
         {filtered.map((topic) => {
           const isDone = Boolean(progress.completedTopics[topic.id]);
@@ -94,7 +104,7 @@ export function TopicDirectory({
                     Day {topic.day} • {topic.dateLabel}
                   </span>
                   <span className="brutal-badge bg-paper">{topic.paper}</span>
-                  <span className="brutal-badge bg-white">{topic.marks} Marks</span>
+                  <span className="brutal-badge bg-white">{topic.marks} নম্বর</span>
                   <span
                     className={`brutal-badge ${
                       topic.priority === 'MUST COMMON'
@@ -115,15 +125,19 @@ export function TopicDirectory({
                   ) : (
                     <Circle className="w-4 h-4 text-gray-400 mt-0.5 shrink-0" />
                   )}
-                  <div>
+                  <div className="space-y-1">
                     <h3 className="font-extrabold text-sm sm:text-base text-ink">
-                      {lang === 'bn' ? topic.titleBn : topic.title}
+                      {topic.title}
                     </h3>
-                    <p className="text-xs font-semibold text-brand-dark mt-0.5">
+                    <p className="text-xs font-semibold text-brand-dark">
                       {lang === 'bn' ? 'সোর্স: ' : 'Source: '}
                       {topic.source}
                     </p>
-                    <p className="text-xs text-gray-600 mt-0.5">{topic.boardNote}</p>
+                    <p className="text-xs text-gray-700">{topic.boardNote}</p>
+                    <p className="text-xs text-blue-900 font-semibold flex items-center gap-1">
+                      <BookMarked className="w-3.5 h-3.5 shrink-0" />
+                      <span>{topic.resourceBook}</span>
+                    </p>
                   </div>
                 </div>
               </div>
@@ -132,7 +146,7 @@ export function TopicDirectory({
                 onClick={() => onJumpToDay(topic.day)}
                 className="brutal-btn-secondary shrink-0 !text-xs !px-3 !py-2 self-start sm:self-center"
               >
-                {lang === 'bn' ? 'দিনটিতে যান' : 'Open Day'}
+                {lang === 'bn' ? 'পড়তে যাও' : 'Open Day'}
                 <ArrowUpRight className="w-3.5 h-3.5" />
               </button>
             </div>

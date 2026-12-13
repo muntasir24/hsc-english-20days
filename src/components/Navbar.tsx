@@ -24,10 +24,9 @@ export function Navbar({
   return (
     <header className="sticky top-0 z-40 w-full bg-paper/95 backdrop-blur border-b-2 border-ink">
       <div className="max-w-5xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
-        {/* Brand Logo (ShobdoAI-style bold wordmark) */}
         <button
           onClick={() => setActiveTab('routine')}
-          className="flex items-center gap-2 text-left group"
+          className="flex items-center gap-2 text-left"
         >
           <div className="w-9 h-9 bg-brand border-2 border-ink shadow-brutal-sm flex items-center justify-center text-white">
             <BookOpenCheck className="w-5 h-5" />
@@ -37,12 +36,12 @@ export function Navbar({
               HSC<span className="text-brand">20</span>Sprint
             </div>
             <div className="text-[10px] sm:text-[11px] font-semibold text-gray-600">
-              {lang === 'bn' ? 'ইংরেজি ১ম ও ২য় পত্র • ২০২৬' : 'English 1st & 2nd • 2026'}
+              {lang === 'bn' ? 'ইংরেজি 1ম ও 2য় পত্র • 2026' : 'English 1st & 2nd • 2026'}
             </div>
           </div>
         </button>
 
-        {/* Desktop Nav Links */}
+        {/* Desktop Navigation */}
         <nav className="hidden md:flex items-center gap-5 text-sm font-bold">
           <button
             onClick={() => setActiveTab('routine')}
@@ -52,7 +51,7 @@ export function Navbar({
                 : 'border-transparent text-ink hover:text-brand'
             }`}
           >
-            {lang === 'bn' ? '২০ দিনের রুটিন' : '20-Day Routine'}
+            {lang === 'bn' ? '20 দিনের রুটিন' : '20-Day Routine'}
           </button>
           <button
             onClick={() => setActiveTab('topics')}
@@ -62,7 +61,7 @@ export function Navbar({
                 : 'border-transparent text-ink hover:text-brand'
             }`}
           >
-            {lang === 'bn' ? 'টপিক ও সোর্স' : 'Topics & Sources'}
+            {lang === 'bn' ? 'সব টপিক ও সোর্স' : 'Topics & Sources'}
           </button>
           <button
             onClick={() => setActiveTab('models')}
@@ -72,17 +71,17 @@ export function Navbar({
                 : 'border-transparent text-ink hover:text-brand'
             }`}
           >
-            {lang === 'bn' ? 'মডেল টেস্ট ১ ও ২' : 'Model Tests 1 & 2'}
+            {lang === 'bn' ? 'মডেল টেস্ট 1 ও 2' : 'Model Tests 1 & 2'}
           </button>
         </nav>
 
-        {/* Right Controls: DB Badge + EN|বাং Toggle + CTA */}
+        {/* Right Controls */}
         <div className="flex items-center gap-2">
           <span
             title={
               dbMode === 'neon'
                 ? 'Connected to Neon PostgreSQL'
-                : 'Local Browser Mode (Add DATABASE_URL for Neon DB)'
+                : 'Local Browser Mode'
             }
             className={`hidden sm:inline-flex items-center gap-1 px-2 py-1 text-[11px] font-bold border border-ink ${
               dbMode === 'neon' ? 'bg-brand-soft text-brand-dark' : 'bg-white text-gray-700'
@@ -96,16 +95,8 @@ export function Navbar({
             {dbMode === 'neon' ? 'Neon DB' : 'Local'}
           </span>
 
-          {/* ShobdoAI-style EN | বাং Segmented Switch */}
+          {/* ShobdoAI-style বাং | EN Segmented Toggle */}
           <div className="inline-flex border-2 border-ink bg-white text-xs font-extrabold overflow-hidden">
-            <button
-              onClick={() => setLang('en')}
-              className={`px-2 py-1 transition-colors ${
-                lang === 'en' ? 'bg-ink text-white' : 'bg-white text-ink hover:bg-paper'
-              }`}
-            >
-              EN
-            </button>
             <button
               onClick={() => setLang('bn')}
               className={`px-2 py-1 transition-colors ${
@@ -114,13 +105,21 @@ export function Navbar({
             >
               বাং
             </button>
+            <button
+              onClick={() => setLang('en')}
+              className={`px-2 py-1 transition-colors ${
+                lang === 'en' ? 'bg-ink text-white' : 'bg-white text-ink hover:bg-paper'
+              }`}
+            >
+              EN
+            </button>
           </div>
 
           <button
             onClick={onStartToday}
             className="brutal-btn-primary !px-3 !py-1.5 !text-xs sm:!text-sm"
           >
-            {lang === 'bn' ? 'পড়া শুরু' : 'Study Now'}
+            {lang === 'bn' ? 'আজকের পড়া' : 'Study Now'}
           </button>
         </div>
       </div>

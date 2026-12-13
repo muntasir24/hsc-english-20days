@@ -8,6 +8,11 @@ import {
   ArrowRight,
   CheckCircle2,
   Flame,
+  BookOpen,
+  Unlock,
+  Trophy,
+  RotateCcw,
+  AlertTriangle,
 } from 'lucide-react';
 import { CURRICULUM_20_DAYS, DEFAULT_MODEL_TESTS, ALL_TOPICS } from '@/lib/curriculum';
 import type {
@@ -34,7 +39,7 @@ const EMPTY_PROGRESS: StudentProgress = {
 };
 
 export default function HomePage() {
-  const [lang, setLang] = useState<Lang>('en');
+  const [lang, setLang] = useState<Lang>('bn');
   const [dbMode, setDbMode] = useState<'neon' | 'local'>('local');
   const [activeTab, setActiveTab] = useState<'routine' | 'topics' | 'models'>('routine');
   const [viewMode, setViewMode] = useState<'home' | 'study' | 'exam'>('home');
@@ -46,7 +51,10 @@ export default function HomePage() {
   const [progress, setProgress] = useState<StudentProgress>(EMPTY_PROGRESS);
   const [modelTests, setModelTests] = useState<CustomModelTest[]>(DEFAULT_MODEL_TESTS);
 
-  // Hydrate from LocalStorage first, then sync with Neon DB if configured
+  const [confirmReset, setConfirmReset] = useState(false);
+  const [resetting, setResetting] = useState(false);
+  const [resetDoneMsg, setResetDoneMsg] = useState(false);
+
   useEffect(() => {
     try {
       const savedP = localStorage.getItem(LS_PROGRESS_KEY);
@@ -54,7 +62,7 @@ export default function HomePage() {
       const savedM = localStorage.getItem(LS_MODELS_KEY);
       if (savedM) setModelTests(JSON.parse(savedM));
     } catch {
-      // ignore storage errors
+      // ignore
     }
 
     (async () => {
@@ -159,6 +167,32 @@ export default function HomePage() {
     }).catch(() => {});
   };
 
+  const handleResetEverything = async () => {
+    setResetting(true);
+    try {
+      localStorage.removeItem(LS_PROGRESS_KEY);
+      localStorage.removeItem(LS_MODELS_KEY);
+    } catch {
+      // ignore
+    }
+
+    await Promise.all([
+      fetch('/api/progress', { method: 'DELETE' }).catch(() => {}),
+      fetch('/api/model-tests', { method: 'DELETE' }).catch(() => {}),
+    ]);
+
+    setProgress(EMPTY_PROGRESS);
+    setModelTests(DEFAULT_MODEL_TESTS);
+    setSelectedDayNum(1);
+    setViewMode('home');
+    setActiveTab('routine');
+    setConfirmReset(false);
+    setResetting(false);
+    setResetDoneMsg(true);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    setTimeout(() => setResetDoneMsg(false), 3500);
+  };
+
   const openStudyForDay = (dayNum: number) => {
     const target = CURRICULUM_20_DAYS.find((d) => d.day === dayNum);
     if (target?.isModelTest) {
@@ -182,11 +216,12 @@ export default function HomePage() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  // Next unfinished study day for the Hero CTA
   const nextStudyDay =
     CURRICULUM_20_DAYS.find(
       (d) => !d.isModelTest && !progress.examScores[d.day]
     )?.day || 1;
+  const todayPlan =
+    CURRICULUM_20_DAYS.find((d) => d.day === nextStudyDay) || CURRICULUM_20_DAYS[0];
 
   const completedTopicsCount = Object.values(progress.completedTopics).filter(Boolean).length;
   const completedExamsCount = Object.keys(progress.examScores).length;
@@ -207,7 +242,16 @@ export default function HomePage() {
         onStartToday={() => openStudyForDay(nextStudyDay)}
       />
 
-      <main className="flex-1 max-w-5xl w-full mx-auto px-3 sm:px-6 py-6 sm:py-8 pb-24 md:pb-12">
+      <main className="flex-1 max-w-5xl w-full mx-auto px-3 sm:px-6 py-5 sm:py-8 pb-24 md:pb-12">
+        {resetDoneMsg && (
+          <div className="mb-4 brutal-card bg-brand-soft px-4 py-3 text-xs sm:text-sm font-extrabold text-brand-dark flex items-center gap-2">
+            <CheckCircle2 className="w-4 h-4 shrink-0" />
+            {lang === 'bn'
+              ? 'সব প্রোগ্রেস, স্কোর ও মডেল টেস্ট সফলভাবে রিসেট করা হয়েছে (Local + Neon DB)!'
+              : 'All progress, exam scores, unlocks & custom model tests have been reset (Local + Neon DB)!'}
+          </div>
+        )}
+
         {viewMode === 'study' ? (
           <StudyRoom
             day={selectedDay}
@@ -227,93 +271,131 @@ export default function HomePage() {
             onBackToRoutine={() => setViewMode('home')}
           />
         ) : (
-          <div className="space-y-8">
-            {/* ShobdoAI-inspired Bold Centered Hero */}
+          <div className="space-y-7">
             {activeTab === 'routine' && (
-              <section className="text-center max-w-2xl mx-auto space-y-4 pt-2">
-                <div className="inline-flex items-center gap-1.5 brutal-badge bg-brand-soft text-brand-dark">
-                  <Flame className="w-3.5 h-3.5" />
-                  {lang === 'bn'
-                    ? '১৩ ডিসেম্বর ২০২৬ → ১ জানুয়ারি ২০২৭ • পূর্ণাঙ্গ সিলেবাস'
-                    : 'Dec 13, 2026 → Jan 1, 2027 • Full NCTB 2026 Syllabus'}
-                </div>
-
-                <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-ink leading-[1.12]">
-                  {lang === 'bn' ? (
-                    <>
-                      HSC ইংরেজি <span className="text-brand">২০ দিনের</span>
-                      <br />
-                      স্মার্ট স্টাডি ও এক্সাম মিশন
-                    </>
-                  ) : (
-                    <>
-                      HSC English <span className="text-brand">20-Day</span>
-                      <br />
-                      Study & Exam Sprint
-                    </>
-                  )}
-                </h1>
-
-                <p className="text-sm sm:text-base font-medium text-gray-700 leading-relaxed">
-                  {lang === 'bn'
-                    ? 'প্রতিদিন মাত্র ৪৫ মিনিট সবচেয়ে কমন টপিক পড়া → পরীক্ষা আনলক → ২০ মিনিটের টাইমড টেস্ট। শেষ ২ দিন ফুল মডেল টেস্ট ১ ও ২।'
-                    : '45 minutes of high-yield guided study → unlock → 20-minute timed topic exam every day. Days 19 & 20 reserved for Full Model Tests 1 & 2.'}
-                </p>
-
-                <div className="pt-1 flex flex-col sm:flex-row items-center justify-center gap-3">
-                  <button
-                    onClick={() => openStudyForDay(nextStudyDay)}
-                    className="brutal-btn-primary w-full sm:w-auto !px-6 !py-3 !text-base"
-                  >
+              <>
+                <section className="text-center max-w-2xl mx-auto space-y-3.5 pt-1">
+                  <div className="inline-flex items-center gap-1.5 brutal-badge bg-brand-soft text-brand-dark">
+                    <Flame className="w-3.5 h-3.5" />
                     {lang === 'bn'
-                      ? `Day ${nextStudyDay} পড়া শুরু করুন`
-                      : `Start Day ${nextStudyDay} Study`}
-                    <ArrowRight className="w-4 h-4" />
-                  </button>
-                  <button
-                    onClick={() => setActiveTab('topics')}
-                    className="brutal-btn-secondary w-full sm:w-auto !px-5 !py-3 !text-sm"
-                  >
-                    {lang === 'bn' ? 'সব টপিক ও বোর্ড সোর্স' : 'View All Topics & Sources'}
-                  </button>
-                </div>
+                      ? '13 ডিসে 2026 → 1 জানু 2027 • Test Exam মিশন'
+                      : 'Dec 13, 2026 → Jan 1, 2027 • HSC Test Exam Sprint'}
+                  </div>
 
-                {/* ShobdoAI-style 3 Bold Minimal Stats */}
-                <div className="grid grid-cols-3 gap-3 pt-4 border-t-2 border-ink/10">
-                  <div>
-                    <div className="text-xl sm:text-2xl font-extrabold text-ink">
-                      {completedExamsCount}/18
+                  <h1 className="text-2xl sm:text-5xl font-extrabold tracking-tight text-ink leading-[1.15]">
+                    {lang === 'bn' ? (
+                      <>
+                        HSC ইংরেজি <span className="text-brand">20 দিনের</span>
+                        <br />
+                        স্মার্ট পড়া ও পরীক্ষা
+                      </>
+                    ) : (
+                      <>
+                        HSC English <span className="text-brand">20-Day</span>
+                        <br />
+                        Study & Exam Sprint
+                      </>
+                    )}
+                  </h1>
+
+                  <p className="text-xs sm:text-base font-medium text-gray-700 leading-relaxed">
+                    {lang === 'bn'
+                      ? 'কোনো চাপ নেই! প্রতিদিন মাত্র 1 ঘণ্টা — 45 মিনিট সবচেয়ে কমন টপিক পড়বে, তারপর 20 মিনিটের ছোট্ট পরীক্ষা দেবে।'
+                      : 'No stress: just 1 hour/day — 45 mins focused study of the top common topics, then a 20-min exam.'}
+                  </p>
+
+                  <div className="grid grid-cols-3 gap-2 text-left pt-1">
+                    <div className="bg-white border-2 border-ink p-2.5 text-center">
+                      <BookOpen className="w-4 h-4 text-brand mx-auto mb-1" />
+                      <div className="text-[11px] sm:text-xs font-extrabold">
+                        {lang === 'bn' ? '1. 45 মি. পড়ো' : '1. 45m Study'}
+                      </div>
                     </div>
-                    <div className="text-[11px] sm:text-xs font-semibold text-gray-600">
-                      {lang === 'bn' ? 'দৈনিক পরীক্ষা সম্পন্ন' : 'Daily Exams Done'}
+                    <div className="bg-white border-2 border-ink p-2.5 text-center">
+                      <Unlock className="w-4 h-4 text-amber-700 mx-auto mb-1" />
+                      <div className="text-[11px] sm:text-xs font-extrabold">
+                        {lang === 'bn' ? '2. আনলক করো' : '2. Unlock'}
+                      </div>
+                    </div>
+                    <div className="bg-white border-2 border-ink p-2.5 text-center">
+                      <Trophy className="w-4 h-4 text-brand mx-auto mb-1" />
+                      <div className="text-[11px] sm:text-xs font-extrabold">
+                        {lang === 'bn' ? '3. 20 মি. পরীক্ষা' : '3. 20m Exam'}
+                      </div>
                     </div>
                   </div>
-                  <div>
-                    <div className="text-xl sm:text-2xl font-extrabold text-ink">
+                </section>
+
+                {/* Today's Mission Spotlight Card */}
+                <section className="brutal-card bg-brand-soft/60 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div className="space-y-1">
+                    <div className="flex items-center gap-2">
+                      <span className="bg-ink text-white text-[11px] font-extrabold px-2.5 py-0.5">
+                        {lang === 'bn'
+                          ? `আজকের মিশন • ${todayPlan.dateLabel.split(' ')[1]} ${todayPlan.dateLabel.split(' ')[0]}`
+                          : `TODAY • ${todayPlan.dateLabel.split(' ')[1]} ${todayPlan.dateLabel.split(' ')[0]}`}
+                      </span>
+                      <span className="text-xs font-bold text-gray-700">
+                        ({todayPlan.weekday}) • Day {todayPlan.day}
+                      </span>
+                    </div>
+                    <h2 className="text-base sm:text-xl font-extrabold text-ink">
+                      {lang === 'bn' ? todayPlan.titleBn : todayPlan.title}
+                    </h2>
+                    <p className="text-xs sm:text-sm font-semibold text-gray-700">
+                      {lang === 'bn'
+                        ? `টপিক: ${todayPlan.topics.map((t) => t.title).join(' + ')}`
+                        : `Topics: ${todayPlan.topics.map((t) => t.title).join(' + ')}`}
+                    </p>
+                  </div>
+
+                  <button
+                    onClick={() => openStudyForDay(todayPlan.day)}
+                    className="brutal-btn-primary w-full sm:w-auto !px-5 !py-3 !text-sm sm:!text-base shrink-0"
+                  >
+                    {lang === 'bn'
+                      ? `${todayPlan.dateLabel.split(' ')[1]} ${todayPlan.dateLabel.split(' ')[0]} শুরু করো`
+                      : `Start ${todayPlan.dateLabel.split(' ')[1]} ${todayPlan.dateLabel.split(' ')[0]}`}
+                    <ArrowRight className="w-4 h-4" />
+                  </button>
+                </section>
+
+                {/* 3-Stat Bar */}
+                <div className="grid grid-cols-3 gap-3 text-center">
+                  <div className="brutal-card p-3 bg-white">
+                    <div className="text-lg sm:text-2xl font-extrabold text-ink">
+                      {completedExamsCount}/18
+                    </div>
+                    <div className="text-[11px] font-bold text-gray-600">
+                      {lang === 'bn' ? 'পরীক্ষা শেষ' : 'Exams Done'}
+                    </div>
+                  </div>
+                  <div className="brutal-card p-3 bg-white">
+                    <div className="text-lg sm:text-2xl font-extrabold text-ink">
                       {completedTopicsCount}/{ALL_TOPICS.length}
                     </div>
-                    <div className="text-[11px] sm:text-xs font-semibold text-gray-600">
+                    <div className="text-[11px] font-bold text-gray-600">
                       {lang === 'bn' ? 'টপিক পড়া শেষ' : 'Topics Studied'}
                     </div>
                   </div>
-                  <div>
-                    <div className="text-xl sm:text-2xl font-extrabold text-brand">
+                  <div className="brutal-card p-3 bg-white">
+                    <div className="text-lg sm:text-2xl font-extrabold text-brand">
                       170+
                     </div>
-                    <div className="text-[11px] sm:text-xs font-semibold text-gray-600">
-                      {lang === 'bn' ? 'টার্গেট মার্কস (২০০-তে)' : 'Target Marks / 200'}
+                    <div className="text-[11px] font-bold text-gray-600">
+                      {lang === 'bn' ? 'টার্গেট (200-তে)' : 'Target / 200'}
                     </div>
                   </div>
                 </div>
-              </section>
+              </>
             )}
 
-            {/* Main Tab Content */}
             {activeTab === 'routine' && (
               <RoutineGrid
                 days={CURRICULUM_20_DAYS}
                 lang={lang}
                 progress={progress}
+                nextStudyDay={nextStudyDay}
                 onOpenStudy={openStudyForDay}
                 onOpenExam={openExamForDay}
                 onOpenModelTest={(key) => {
@@ -340,11 +422,70 @@ export default function HomePage() {
                 onSaveModelTest={handleSaveModelTest}
               />
             )}
+
+            {/* Safe 2-Step Reset Everything Panel (Clears Local + Neon DB) */}
+            <section className="brutal-card p-4 bg-white border-dashed">
+              {!confirmReset ? (
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div>
+                    <div className="text-xs font-extrabold uppercase tracking-wider text-gray-700">
+                      {lang === 'bn' ? 'টেস্টিং / রিসেট জোন' : 'Testing & Reset Controls'}
+                    </div>
+                    <p className="text-xs text-gray-600 mt-0.5">
+                      {lang === 'bn'
+                        ? 'সব টেস্ট শেষে নতুন করে শুরু করতে চাইলে সব প্রোগ্রেস, স্কোর ও মডেল টেস্ট রিসেট করতে পারবে।'
+                        : 'Wipe all checkboxes, exam scores, unlocks & custom model tests (Local + Neon DB) to start fresh.'}
+                    </p>
+                  </div>
+                  <button
+                    onClick={() => setConfirmReset(true)}
+                    className="brutal-btn bg-red-50 text-red-800 hover:bg-red-100 !text-xs shrink-0"
+                  >
+                    <RotateCcw className="w-3.5 h-3.5" />
+                    {lang === 'bn' ? 'সবকিছু রিসেট করো' : 'Reset Everything'}
+                  </button>
+                </div>
+              ) : (
+                <div className="bg-red-50 border-2 border-red-700 p-3.5 space-y-3">
+                  <div className="flex items-start gap-2 text-xs sm:text-sm font-bold text-red-950">
+                    <AlertTriangle className="w-4 h-4 text-red-700 shrink-0 mt-0.5" />
+                    <span>
+                      {lang === 'bn'
+                        ? 'নিশ্চিত তো? এতে LocalStorage এবং Neon DB থেকে সব টিক, পরীক্ষার নম্বর এবং কাস্টম মডেল টেস্ট মুছে যাবে!'
+                        : 'Are you sure? This permanently wipes all progress, exam scores, unlocks, and custom model tests from both LocalStorage and Neon DB.'}
+                    </span>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    <button
+                      onClick={handleResetEverything}
+                      disabled={resetting}
+                      className="brutal-btn bg-red-600 text-white hover:bg-red-700 !text-xs"
+                    >
+                      <RotateCcw className="w-3.5 h-3.5" />
+                      {resetting
+                        ? lang === 'bn'
+                          ? 'রিসেট হচ্ছে...'
+                          : 'Resetting...'
+                        : lang === 'bn'
+                        ? 'হ্যাঁ, সবকিছু রিসেট করো'
+                        : 'Yes, Reset Everything'}
+                    </button>
+                    <button
+                      onClick={() => setConfirmReset(false)}
+                      disabled={resetting}
+                      className="brutal-btn-secondary !text-xs"
+                    >
+                      {lang === 'bn' ? 'বাতিল করো' : 'Cancel'}
+                    </button>
+                  </div>
+                </div>
+              )}
+            </section>
           </div>
         )}
       </main>
 
-      {/* Mobile-First Sticky Bottom Navigation Bar */}
+      {/* Mobile-First Sticky Bottom Navigation */}
       <nav className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t-2 border-ink grid grid-cols-3">
         <button
           onClick={() => {
@@ -358,7 +499,7 @@ export default function HomePage() {
           }`}
         >
           <CalendarDays className="w-4 h-4" />
-          {lang === 'bn' ? '২০ দিন' : '20 Days'}
+          {lang === 'bn' ? '20 দিন' : '20 Days'}
         </button>
 
         <button
@@ -373,7 +514,7 @@ export default function HomePage() {
           }`}
         >
           <ListChecks className="w-4 h-4" />
-          {lang === 'bn' ? 'টপিকস' : 'Topics'}
+          {lang === 'bn' ? 'সব টপিক' : 'Topics'}
         </button>
 
         <button
@@ -392,7 +533,6 @@ export default function HomePage() {
         </button>
       </nav>
 
-      {/* Subtle Desktop Footer */}
       <footer className="hidden md:block border-t-2 border-ink bg-white py-4">
         <div className="max-w-5xl mx-auto px-6 flex items-center justify-between text-xs font-bold text-gray-600">
           <span className="inline-flex items-center gap-1.5">

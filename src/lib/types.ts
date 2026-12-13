@@ -13,8 +13,10 @@ export interface StudyTopic {
   priority: PriorityLevel;
   source: string;
   boardNote: string;
+  resourceBook: string;
+  youtubeQuery: string;
   estimatedMins: number;
-  summaryPoints: string[];
+  whatToRead: string[];
   banglaTip: string;
   templateOrRule?: string;
 }

@@ -103,3 +103,25 @@ export async function POST(req: NextRequest) {
     );
   }
 }
+
+export async function DELETE() {
+  try {
+    const sql = await ensureTables();
+    if (!sql) {
+      return NextResponse.json({ ok: true, mode: 'local' });
+    }
+
+    await sql`DELETE FROM custom_model_tests`;
+
+    return NextResponse.json({ ok: true, mode: 'neon' });
+  } catch (err) {
+    return NextResponse.json(
+      {
+        ok: false,
+        mode: 'local',
+        error: err instanceof Error ? err.message : 'Failed to reset model tests',
+      },
+      { status: 200 }
+    );
+  }
+}

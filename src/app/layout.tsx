@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { Plus_Jakarta_Sans, Hind_Siliguri } from 'next/font/google';
+import { Plus_Jakarta_Sans, Noto_Sans_Bengali } from 'next/font/google';
 import './globals.css';
 
 const jakarta = Plus_Jakarta_Sans({
@@ -8,7 +8,7 @@ const jakarta = Plus_Jakarta_Sans({
   variable: '--font-jakarta',
 });
 
-const bangla = Hind_Siliguri({
+const bangla = Noto_Sans_Bengali({
   subsets: ['bengali', 'latin'],
   weight: ['400', '500', '600', '700'],
   variable: '--font-bangla',
@@ -32,7 +32,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${jakarta.variable} ${bangla.variable}`}>
+    <html lang="bn" className={`${jakarta.variable} ${bangla.variable}`}>
       <body className="min-h-screen bg-paper text-ink font-sans antialiased selection:bg-brand-soft selection:text-ink">
         {children}
       </body>

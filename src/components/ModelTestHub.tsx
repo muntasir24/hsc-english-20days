@@ -103,7 +103,7 @@ export function ModelTestHub({
       <div className="space-y-1">
         <h2 className="text-lg sm:text-xl font-extrabold">
           {lang === 'bn'
-            ? 'শেষ ২ দিন: ফুল মডেল টেস্ট ১ ও ২ (৩১ ডিসে – ১ জানু)'
+            ? 'শেষ 2 দিন: ফুল মডেল টেস্ট 1 ও 2 (31 ডিসে – 1 জানু)'
             : 'Final 2 Days: Full Model Tests 1 & 2 (Dec 31 – Jan 1)'}
         </h2>
         <p className="text-xs sm:text-sm text-gray-600">
@@ -131,10 +131,10 @@ export function ModelTestHub({
             <div className="font-extrabold text-sm sm:text-base leading-tight mt-0.5">
               {mt.testKey === 'model-test-1'
                 ? lang === 'bn'
-                  ? 'মডেল টেস্ট ১ (১ম পত্র)'
+                  ? 'মডেল টেস্ট 1 (1ম পত্র)'
                   : 'Model Test 1 (1st Paper)'
                 : lang === 'bn'
-                ? 'মডেল টেস্ট ২ (২য় পত্র)'
+                ? 'মডেল টেস্ট 2 (2য় পত্র)'
                 : 'Model Test 2 (2nd Paper)'}
             </div>
             <div className="text-xs font-bold mt-1">
@@ -149,7 +149,7 @@ export function ModelTestHub({
         <div>
           <div className="text-xs font-extrabold uppercase tracking-wider text-brand-dark flex items-center gap-1.5">
             <Clock className="w-3.5 h-3.5" />
-            {lang === 'bn' ? '৩ ঘণ্টার বোর্ড এক্সাম টাইমার' : '3-Hour Full Board Exam Timer'}
+            {lang === 'bn' ? '3 ঘণ্টার বোর্ড এক্সাম টাইমার' : '3-Hour Full Board Exam Timer'}
           </div>
           <div className="text-2xl sm:text-3xl font-extrabold tabular-nums text-ink">
             {formatted}
@@ -252,7 +252,7 @@ export function ModelTestHub({
       <div className="brutal-card p-4 bg-white space-y-3">
         <div className="flex items-center justify-between gap-2">
           <h3 className="font-extrabold text-sm sm:text-base text-ink">
-            {lang === 'bn' ? '১০০ নম্বরের মার্কশিট এন্ট্রি' : '100-Mark Score Entry Sheet'}
+            {lang === 'bn' ? '100 নম্বরের মার্কশিট এন্ট্রি' : '100-Mark Score Entry Sheet'}
           </h3>
           <span className="bg-ink text-white font-extrabold px-3 py-1 text-sm">
             {totalScore} / 100

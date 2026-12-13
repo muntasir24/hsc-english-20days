@@ -93,3 +93,28 @@ export async function POST(req: NextRequest) {
     );
   }
 }
+
+export async function DELETE() {
+  try {
+    const sql = await ensureTables();
+    if (!sql) {
+      return NextResponse.json({ ok: true, mode: 'local' });
+    }
+
+    await sql`
+      DELETE FROM student_progress
+      WHERE student_key = ${DEFAULT_KEY}
+    `;
+
+    return NextResponse.json({ ok: true, mode: 'neon' });
+  } catch (err) {
+    return NextResponse.json(
+      {
+        ok: false,
+        mode: 'local',
+        error: err instanceof Error ? err.message : 'Failed to reset progress',
+      },
+      { status: 200 }
+    );
+  }
+}
