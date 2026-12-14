@@ -39,8 +39,8 @@ export function RoutineGrid({
 
   const filteredDays = days.filter((d) => {
     if (filter === 'all') return true;
-    if (filter === '1st') return d.paper === '1st' || d.paper === 'both';
-    if (filter === '2nd') return d.paper === '2nd' || d.paper === 'both';
+    if (filter === '1st') return d.paper === '1st' || d.paper === 'both' || d.paper === 'model-1';
+    if (filter === '2nd') return d.paper === '2nd' || d.paper === 'both' || d.paper === 'model-2';
     return Boolean(d.isModelTest);
   });
 
@@ -120,8 +120,8 @@ export function RoutineGrid({
           {(
             [
               ['all', lang === 'bn' ? 'সব (20)' : 'All (20)'],
-              ['1st', lang === 'bn' ? '1ম পত্র' : '1st Paper'],
-              ['2nd', lang === 'bn' ? '2য় পত্র' : '2nd Paper'],
+              ['1st', lang === 'bn' ? '1ম পত্র (10)' : '1st Paper (10)'],
+              ['2nd', lang === 'bn' ? '2য় পত্র (10)' : '2nd Paper (10)'],
               ['model', lang === 'bn' ? 'মডেল টেস্ট' : 'Model Tests'],
             ] as const
           ).map(([key, label]) => (
